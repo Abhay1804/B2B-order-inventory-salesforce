@@ -1,0 +1,158 @@
+<template>
+    <div class="slds-grid slds-wrap slds-gutters slds-p-around_small">
+        <!-- LEFT SIDE: Product Catalog -->
+        <div class="slds-col slds-size_1-of-1 slds-large-size_8-of-12">
+            <lightning-card title="Product Catalog" icon-name="standard:product">
+                <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                    <!-- Search & Category Filter -->
+                    <div class="slds-grid slds-gutters slds-m-bottom_medium">
+                        <div class="slds-col slds-size_2-of-3">
+                            <lightning-input
+                                type="search"
+                                label="Search Products (Name or SKU)"
+                                placeholder="e.g. Wireless Mouse or WM-101"
+                                value={searchKey}
+                                onchange={handleSearchChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3">
+                            <lightning-combobox
+                                label="Category"
+                                value={selectedCategory}
+                                options={categoryOptions}
+                                onchange={handleCategoryChange}>
+                            </lightning-combobox>
+                        </div>
+                    </div>
+
+                    <!-- Product Grid -->
+                    <template if:true={hasItems}>
+                        <div class="slds-grid slds-wrap slds-gutters">
+                            <template for:each={inventoryItems} for:item="item">
+                                <div key={item.Id} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                                    <div class="slds-box slds-box_x-small slds-theme_default">
+                                        <div class="slds-grid slds-grid_align-spread slds-m-bottom_xx-small">
+                                            <strong class="slds-text-heading_small">{item.Name}</strong>
+                                            <lightning-badge label={item.Category__c}></lightning-badge>
+                                        </div>
+                                        <p class="slds-text-body_small slds-text-color_weak">SKU: {item.SKU__c}</p>
+                                        <p class="slds-m-top_x-small">
+                                            <strong>Price: </strong>
+                                            <lightning-formatted-number
+                                                value={item.Unit_Price__c}
+                                                format-style="currency"
+                                                currency-code="INR">
+                                            </lightning-formatted-number>
+                                        </p>
+                                        <p class="slds-m-bottom_small">
+                                            <strong>Available Stock: </strong> {item.Stock_Quantity__c}
+                                        </p>
+                                        <lightning-button
+                                            label="Add to Cart"
+                                            variant="brand"
+                                            icon-name="utility:add"
+                                            data-id={item.Id}
+                                            onclick={handleAddToCart}>
+                                        </lightning-button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template if:false={hasItems}>
+                        <div class="slds-align_absolute-center slds-p-around_large slds-text-color_weak">
+                            No inventory items match your search.
+                        </div>
+                    </template>
+                </div>
+            </lightning-card>
+        </div>
+
+        <!-- RIGHT SIDE: Shopping Cart -->
+        <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12">
+            <lightning-card title="Order Cart" icon-name="standard:orders">
+                <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                    <lightning-combobox
+                        label="Customer Account"
+                        placeholder="Select a Customer Account"
+                        value={selectedAccountId}
+                        options={accountOptions}
+                        onchange={handleAccountChange}
+                        required>
+                    </lightning-combobox>
+
+                    <div class="slds-m-top_medium">
+                        <template if:false={isCartEmpty}>
+                            <template for:each={cart} for:item="cItem">
+                                <div key={cItem.inventoryItemId} class="slds-box slds-box_xx-small slds-m-bottom_x-small">
+                                    <div class="slds-grid slds-grid_align-spread">
+                                        <strong>{cItem.name}</strong>
+                                        <lightning-button-icon
+                                            icon-name="utility:delete"
+                                            alternative-text="Remove"
+                                            variant="bare"
+                                            data-id={cItem.inventoryItemId}
+                                            onclick={handleRemoveItem}>
+                                        </lightning-button-icon>
+                                    </div>
+                                    <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-top_xx-small">
+                                        <div>
+                                            <lightning-button-icon
+                                                icon-name="utility:dash"
+                                                alternative-text="Decrease"
+                                                size="x-small"
+                                                data-id={cItem.inventoryItemId}
+                                                onclick={handleDecreaseQty}>
+                                            </lightning-button-icon>
+                                            <span class="slds-p-horizontal_x-small"><strong>{cItem.quantity}</strong></span>
+                                            <lightning-button-icon
+                                                icon-name="utility:add"
+                                                alternative-text="Increase"
+                                                size="x-small"
+                                                data-id={cItem.inventoryItemId}
+                                                onclick={handleIncreaseQty}>
+                                            </lightning-button-icon>
+                                        </div>
+                                        <lightning-formatted-number
+                                            value={cItem.lineTotal}
+                                            format-style="currency"
+                                            currency-code="INR">
+                                        </lightning-formatted-number>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <div class="slds-border_top slds-p-top_small slds-m-top_small slds-grid slds-grid_align-spread">
+                                <strong class="slds-text-heading_small">Total Amount:</strong>
+                                <strong class="slds-text-heading_small">
+                                    <lightning-formatted-number
+                                        value={grandTotal}
+                                        format-style="currency"
+                                        currency-code="INR">
+                                    </lightning-formatted-number>
+                                </strong>
+                            </div>
+                        </template>
+
+                        <template if:true={isCartEmpty}>
+                            <p class="slds-text-color_weak slds-m-vertical_medium">
+                                Your cart is empty. Click "Add to Cart" on any product to begin.
+                            </p>
+                        </template>
+                    </div>
+
+                    <div class="slds-m-top_medium">
+                        <lightning-button
+                            label="Create Purchase Order"
+                            variant="success"
+                            class="slds-stretch"
+                            disabled={isSubmitDisabled}
+                            onclick={handleCreateOrder}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </lightning-card>
+        </div>
+    </div>
+</template>

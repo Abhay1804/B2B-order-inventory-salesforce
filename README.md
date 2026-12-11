@@ -34,6 +34,23 @@ A full-stack Salesforce application designed to manage multi-warehouse inventory
 - **B2B Operations Dashboard:** Real-time visibility combining *Inventory Stock by Warehouse* (Bar Chart) and *Purchase Orders by Status* (Donut Chart).
 
 ---
+## Screenshots
+
+### Interactive Order Builder (LWC)
+![B2B Order Builder LWC](screenshots/order-builder.png)
+
+### B2B Operations Dashboard
+![B2B Operations Dashboard](screenshots/dashboard.png)
+
+### Purchase Order & Order Line Item Records
+![Purchase Order Record](screenshots/purchase-order.png)
+![Order Line Item Record](screenshots/order-line-item.png)
+
+### Warehouses & Inventory Catalog
+![Warehouses](screenshots/warehouses.png)
+![Inventory Items](screenshots/inventory-items.png)
+
+---
 
 ## Data Model (ERD)
 

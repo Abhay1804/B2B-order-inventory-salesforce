@@ -46,6 +46,9 @@ A full-stack Salesforce application designed to manage multi-warehouse inventory
 ![Purchase Order Record](screenshots/purchase-order.png)
 ![Order Line Item Record](screenshots/order-line-item.png)
 
+### Quick Restock Wizard (Screen Flow)
+![Quick Restock Wizard Flow](screenshots/quick-restock-flow.png)
+
 ### Warehouses & Inventory Catalog
 ![Warehouses](screenshots/warehouses.png)
 ![Inventory Items](screenshots/inventory-items.png)
